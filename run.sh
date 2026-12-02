@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cif [ "${1:-}" = "destroy" ]; then
+if [ "${1:-}" = "destroy" ]; then
   terraform -chdir="${INFRA_DIR}" destroy -auto-approve
   exit 0
 fi
