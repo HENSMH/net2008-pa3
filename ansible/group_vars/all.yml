@@ -1,0 +1,4 @@
+student_id_last4: "8011"
+summary_json_path: "/out/summary.json"
+nginx_site_dest: "/etc/nginx/sites-enabled/default"
+nginx_html_dest: "/var/www/html/index.html"

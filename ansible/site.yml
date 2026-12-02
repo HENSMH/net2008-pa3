@@ -1,0 +1,61 @@
+- name: Bootstrap Python on report container
+  hosts: report
+  gather_facts: false
+  tasks:
+    - name: Check if Python 3 is installed
+      raw: test -x /usr/bin/python3 || command -v python3
+      register: python_check
+      changed_when: false
+      failed_when: false
+
+    - name: Install Python 3 when missing
+      raw: apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y python3
+      when: python_check.rc != 0
+
+- name: Configure Nginx and publish summary
+  hosts: report
+  gather_facts: true
+
+  handlers:
+    - name: Reload nginx
+      ansible.builtin.command: nginx -s reload
+      changed_when: true
+
+  tasks:
+    - name: Install nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+
+    - name: Read summary.json from shared volume
+      ansible.builtin.slurp:
+        src: "{{ summary_json_path }}"
+      register: summary_slurp
+
+    - name: Parse summary JSON data
+      ansible.builtin.set_fact:
+        summary_data: "{{ summary_slurp.content | b64decode | from_json }}"
+
+    - name: Write nginx site configuration
+      ansible.builtin.template:
+        src: site.conf.j2
+        dest: "{{ nginx_site_dest }}"
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Reload nginx
+
+    - name: Write summary home page
+      ansible.builtin.template:
+        src: index.html.j2
+        dest: "{{ nginx_html_dest }}"
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Reload nginx
+
+    - name: Ensure nginx is running
+      ansible.builtin.shell: pgrep -x nginx >/dev/null || nginx
+      register: nginx_running
+      changed_when: "'nginx' not in (nginx_running.stdout | default(''))"
