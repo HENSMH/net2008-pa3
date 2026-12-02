@@ -1,0 +1,43 @@
+
+PLAY [Bootstrap Python on report container] ************************************
+
+TASK [Check if Python 3 is installed] ******************************************
+ok: [pa3-report]
+
+TASK [Install Python 3 when missing] *******************************************
+skipping: [pa3-report]
+
+PLAY [Configure Nginx and publish summary] *************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [pa3-report]
+
+TASK [Install nginx] ***********************************************************
+ok: [pa3-report]
+
+TASK [Read summary.json from shared volume] ************************************
+ok: [pa3-report]
+
+TASK [Parse summary JSON data] *************************************************
+ok: [pa3-report]
+
+TASK [Write nginx site configuration] ******************************************
+ok: [pa3-report]
+
+TASK [Write summary home page] *************************************************
+ok: [pa3-report]
+
+TASK [Ensure nginx is running] *************************************************
+[ERROR]: Task failed: Module failed: non-zero return code
+Origin: /home/jenna/net2008-pa3/ansible/site.yml:58:7
+
+56       notify: Reload nginx
+57
+58     - name: Ensure nginx is running
+         ^ column 7
+
+fatal: [pa3-report]: FAILED! => {"changed": true, "cmd": "pgrep -x nginx >/dev/null || nginx", "delta": "0:00:02.533560", "end": "2026-12-02 04:48:10.009721", "msg": "non-zero return code", "rc": 1, "start": "2026-12-02 04:48:07.476161", "stderr": "/bin/sh: 1: pgrep: not found\nnginx: [emerg] bind() to 0.0.0.0:80 failed (98: Address already in use)\nnginx: [emerg] bind() to 0.0.0.0:80 failed (98: Address already in use)\nnginx: [emerg] bind() to 0.0.0.0:80 failed (98: Address already in use)\nnginx: [emerg] bind() to 0.0.0.0:80 failed (98: Address already in use)\nnginx: [emerg] bind() to 0.0.0.0:80 failed (98: Address already in use)\nnginx: [emerg] still could not bind()", "stderr_lines": ["/bin/sh: 1: pgrep: not found", "nginx: [emerg] bind() to 0.0.0.0:80 failed (98: Address already in use)", "nginx: [emerg] bind() to 0.0.0.0:80 failed (98: Address already in use)", "nginx: [emerg] bind() to 0.0.0.0:80 failed (98: Address already in use)", "nginx: [emerg] bind() to 0.0.0.0:80 failed (98: Address already in use)", "nginx: [emerg] bind() to 0.0.0.0:80 failed (98: Address already in use)", "nginx: [emerg] still could not bind()"], "stdout": "", "stdout_lines": []}
+
+PLAY RECAP *********************************************************************
+pa3-report                 : ok=7    changed=0    unreachable=0    failed=1    skipped=1    rescued=0    ignored=0   
+
